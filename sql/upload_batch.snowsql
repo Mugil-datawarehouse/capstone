@@ -1,0 +1,30 @@
+-- =====================================================================================
+-- upload_batch.snowsql
+-- Upload a batch of CSVs to the internal stage with SnowSQL (PUT), then load them.
+--
+-- Run from the Retail360 project root, passing the batch number:
+--   snowsql -c retail360 -D batch=001 -f sql/upload_batch.snowsql
+--   snowsql -c retail360 -D batch=002 -f sql/upload_batch.snowsql
+--
+-- (-c retail360 = a connection in ~/.snowsql/config with role ROLE_RETAIL_ENGINEER,
+--  warehouse WH_RETAIL360, database RETAIL360, schema RAW)
+-- =====================================================================================
+!set variable_substitution=true
+USE ROLE ROLE_RETAIL_ENGINEER;
+USE WAREHOUSE WH_RETAIL360;
+USE SCHEMA RETAIL360.RAW;
+
+-- Files are already CSV; AUTO_COMPRESS=FALSE keeps the original file names in METADATA$FILENAME.
+PUT file://data/batch_&batch/customers_batch_&batch..csv   @STG_RETAIL360_RAW/customers/   AUTO_COMPRESS=FALSE OVERWRITE=FALSE;
+PUT file://data/batch_&batch/products_batch_&batch..csv    @STG_RETAIL360_RAW/products/    AUTO_COMPRESS=FALSE OVERWRITE=FALSE;
+PUT file://data/batch_&batch/promotions_batch_&batch..csv  @STG_RETAIL360_RAW/promotions/  AUTO_COMPRESS=FALSE OVERWRITE=FALSE;
+PUT file://data/batch_&batch/orders_batch_&batch..csv      @STG_RETAIL360_RAW/orders/      AUTO_COMPRESS=FALSE OVERWRITE=FALSE;
+PUT file://data/batch_&batch/order_items_batch_&batch..csv @STG_RETAIL360_RAW/order_items/ AUTO_COMPRESS=FALSE OVERWRITE=FALSE;
+
+LIST @STG_RETAIL360_RAW;
+
+-- Load now (or let TSK_LOAD_RAW_DAILY pick the files up at 02:00)
+CALL RETAIL360.RAW.SP_LOAD_RAW();
+
+SELECT TABLE_NAME, FILE_NAME, ROWS_LOADED, ROWS_REJECTED, STATUS, LOAD_TIME
+FROM RETAIL360.RAW.AUDIT_LOG ORDER BY AUDIT_ID DESC LIMIT 12;

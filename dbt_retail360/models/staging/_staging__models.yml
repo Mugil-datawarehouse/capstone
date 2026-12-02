@@ -1,0 +1,184 @@
+version: 2
+models:
+- name: stg_customers
+  description: One row per customer. Names/emails/cities standardized, blank city -> 'Unknown', duplicates removed (latest batch wins).
+  columns:
+  - name: customer_id
+    description: Business key (CUSTnnnnn), upper-cased and trimmed.
+    data_tests:
+    - unique
+    - not_null
+  - name: customer_name
+    description: Customer name in proper case.
+  - name: email
+    description: Lower-cased, trimmed e-mail address.
+    data_tests:
+    - not_null
+  - name: city
+    description: Proper-cased city, 'Unknown' when missing in the source.
+  - name: registration_date
+    description: Date the customer registered.
+    data_tests:
+    - not_null
+  - name: loyalty_score
+    description: Source loyalty score, 0-100.
+    data_tests:
+    - not_null
+    - dbt_utils.accepted_range:
+        arguments:
+          min_value: 0
+          max_value: 100
+- name: stg_products
+  description: One row per product with the current price and stock level from the latest batch.
+  columns:
+  - name: product_id
+    description: Business key (PRODnnn).
+    data_tests:
+    - unique
+    - not_null
+  - name: product_name
+    description: Product display name.
+    data_tests:
+    - not_null
+  - name: category
+    description: Proper-cased product category.
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - Electronics
+          - Fashion
+          - Home & Kitchen
+          - Beauty
+          - Sports
+          - Books
+          - Grocery
+          - Toys
+  - name: price
+    description: Current list price in INR.
+    data_tests:
+    - not_null
+    - dbt_utils.accepted_range:
+        arguments:
+          min_value: 0
+          inclusive: false
+  - name: stock_quantity
+    description: Units on hand at the time of the latest batch.
+    data_tests:
+    - dbt_utils.accepted_range:
+        arguments:
+          min_value: 0
+  - name: reorder_level
+    description: Stock level at or below which a re-order should be raised.
+- name: stg_orders
+  description: One row per order. Status standardized to Completed / Cancelled / Returned; latest batch wins when an order is re-sent.
+  columns:
+  - name: order_id
+    description: Business key (ORDnnnnnnn).
+    data_tests:
+    - unique
+    - not_null
+  - name: customer_id
+    description: Customer who placed the order.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_customers')
+          field: customer_id
+  - name: order_date
+    description: Date the order was placed.
+    data_tests:
+    - not_null
+  - name: status
+    description: Order status after standardization.
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - Completed
+          - Cancelled
+          - Returned
+  - name: order_total
+    description: Order value in INR after promotion discounts.
+    data_tests:
+    - not_null
+    - dbt_utils.accepted_range:
+        arguments:
+          min_value: 0
+          inclusive: false
+- name: stg_order_items
+  description: One row per order line.
+  columns:
+  - name: order_item_id
+    description: Business key (ITMnnnnnnnn).
+    data_tests:
+    - unique
+    - not_null
+  - name: order_id
+    description: Parent order.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_orders')
+          field: order_id
+  - name: product_id
+    description: Product sold.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_products')
+          field: product_id
+  - name: quantity
+    description: Units sold on the line.
+    data_tests:
+    - not_null
+    - dbt_utils.accepted_range:
+        arguments:
+          min_value: 1
+  - name: unit_price
+    description: List price per unit at the time of sale, before discount.
+    data_tests:
+    - not_null
+  - name: promotion_id
+    description: Promotion applied to the line, NULL when none.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('stg_promotions')
+          field: promotion_id
+- name: stg_promotions
+  description: One row per promotion.
+  columns:
+  - name: promotion_id
+    description: Business key (PROMOnnn).
+    data_tests:
+    - unique
+    - not_null
+  - name: promotion_name
+    description: Campaign name.
+  - name: discount_pct
+    description: Discount percentage (e.g. 20 = 20% off).
+    data_tests:
+    - not_null
+    - dbt_utils.accepted_range:
+        arguments:
+          min_value: 0
+          max_value: 100
+          inclusive: false
+  - name: applicable_category
+    description: Product category the promotion applies to.
+    data_tests:
+    - not_null
+  - name: start_date
+    description: First day of the promotion window.
+    data_tests:
+    - not_null
+  - name: end_date
+    description: Last day of the promotion window (inclusive).
+    data_tests:
+    - not_null

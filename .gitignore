@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+target_duckdb/
+dbt_retail360/target/
+dbt_retail360/dbt_packages/
+dbt_retail360/logs/

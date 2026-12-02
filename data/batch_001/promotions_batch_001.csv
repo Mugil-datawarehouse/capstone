@@ -1,0 +1,17 @@
+promotion_id,promotion_name,discount_pct,applicable_category,start_date,end_date
+PROMO001,Republic Day Electronics 2024,15,Electronics,2024-01-20,2024-01-28
+PROMO002,Summer Fashion Fest,20,Fashion,2024-04-15,2024-04-30
+PROMO003,Mothers Day Beauty,15,Beauty,2024-05-05,2024-05-12
+PROMO004,Back To School Books,10,Books,2024-06-10,2024-06-24
+PROMO005,Monsoon Home Sale,20,Home & Kitchen,2024-07-15,2024-07-31
+PROMO006,Independence Day Electronics,12,Electronics,2024-08-10,2024-08-18
+PROMO007,Diwali Electronics 2024,25,Electronics,2024-10-20,2024-11-03
+PROMO008,Diwali Fashion 2024,25,Fashion,2024-10-15,2024-11-02
+PROMO009,Black Friday Home 2024,20,Home & Kitchen,2024-11-25,2024-12-01
+PROMO010,New Year Fitness,18,Sports,2024-12-26,2025-01-05
+PROMO011,Republic Day Electronics 2025,15,Electronics,2025-01-20,2025-01-26
+PROMO012,Valentine Beauty,20,Beauty,2025-02-08,2025-02-16
+PROMO013,Holi Grocery Specials,10,Grocery,2025-03-10,2025-03-16
+PROMO014,Summer Toys Carnival,20,Toys,2025-05-20,2025-06-05
+PROMO015,Onam Home Sale,15,Home & Kitchen,2025-08-28,2025-09-10
+PROMO016,Navratri Fashion 2025,20,Fashion,2025-09-22,2025-10-02

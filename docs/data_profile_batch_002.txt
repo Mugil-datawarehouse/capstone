@@ -1,0 +1,39 @@
+﻿Profiling C:\Users\SwarupSamanta\.bob\playground\Retail360\data\batch_002
+
+== customers: 171 rows
+   exact duplicate rows: 1   duplicate primary keys (customer_id): 1
+   range  loyalty_score        min=0.00  max=100.00  avg=37.39
+
+== products: 122 rows
+   exact duplicate rows: 0   duplicate primary keys (product_id): 0
+   range  price                min=79.00  max=23,339.00  avg=2,317.61
+   range  stock_quantity       min=0.00  max=1,191.00  avg=119.70
+   range  reorder_level        min=5.00  max=150.00  avg=21.34
+
+== orders: 2,516 rows
+   exact duplicate rows: 7   duplicate primary keys (order_id): 7
+   range  order_total          min=79.00  max=83,937.20  avg=8,035.59
+   status values: {'Returned': 111, 'Completed': 2105, 'completed': 67, 'Cancelled': 123, 'COMPLETED': 38, 'Canceled': 38, ' Completed ': 21, 'RETURNED': 2, 'cancelled': 7, 'returned': 3, 'CANCELLED': 1}
+
+== order_items: 5,522 rows
+   nulls  promotion_id           4033  (73.0%)
+   exact duplicate rows: 11   duplicate primary keys (order_item_id): 11
+   range  quantity             min=1.00  max=6.00  avg=1.46
+   range  unit_price           min=79.00  max=23,339.00  avg=3,122.32
+
+== promotions: 2 rows
+   exact duplicate rows: 0   duplicate primary keys (promotion_id): 0
+   range  discount_pct         min=20.00  max=25.00  avg=22.50
+
+== Business realism checks
+   cancelled   6.7%   returned   4.6%   completed  88.7%
+   revenue concentration: top 20% customers = 60.5%, top 1% = 9.9%  (980 buying customers)
+   orders per month:
+      2025-09     20  
+      2025-10   2489  ########################
+   high-selling products (>3x avg units 61): PROD019=549, PROD122=271, PROD010=237
+   products below reorder level: 7  -> PROD006, PROD008, PROD022, PROD028, PROD031, PROD045, PROD059
+   promotion lift (avg daily units, applicable category, in-window vs prior 28 days):
+      PROMO017 Electronics      25% off  uplift: +465%
+      PROMO018 Home & Kitchen   20% off  uplift: +325%
+   customers in file: 171

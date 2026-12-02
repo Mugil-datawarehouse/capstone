@@ -1,0 +1,137 @@
+version: 2
+models:
+- name: int_order_items_enriched
+  description: 'Order lines joined to order status/date, product category and promotion discount. Defines line revenue once: line_net_amount =
+    quantity x unit_price x (1 - discount%). Only lines on Completed orders count as revenue.
+
+    '
+  columns:
+  - name: order_item_id
+    description: Order line key.
+    data_tests:
+    - unique
+    - not_null
+  - name: line_net_amount
+    description: Amount paid for the line after the promotion discount.
+  - name: revenue_completed
+    description: line_net_amount when the order is Completed, otherwise 0.
+  - name: units_completed
+    description: quantity when the order is Completed, otherwise 0.
+- name: int_customer_ltv
+  description: 'One row per customer. Lifetime value = spend on Completed orders. Loyalty tier by lifetime spend: Gold >= gold_ltv_threshold,
+    Silver >= silver_ltv_threshold, otherwise Bronze (thresholds are dbt vars).
+
+    '
+  columns:
+  - name: customer_id
+    data_tests:
+    - unique
+    - not_null
+  - name: total_spend
+    description: Sum of order_total on Completed orders.
+    data_tests:
+    - dbt_utils.accepted_range:
+        arguments:
+          min_value: 0
+  - name: order_count
+    description: Number of Completed orders.
+  - name: avg_order_value
+    description: total_spend / order_count (0 when no completed orders).
+  - name: last_purchase_date
+    description: Date of the latest Completed order, NULL when the customer never bought.
+  - name: days_since_last_purchase
+    description: Days between last_purchase_date and the as-of date (latest order date in the data unless pinned).
+  - name: loyalty_tier
+    description: Bronze / Silver / Gold from lifetime spend.
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - Bronze
+          - Silver
+          - Gold
+- name: int_order_metrics
+  description: Order health per customer per month - totals, cancelled/returned counts and rates, repeat-purchase flag.
+  data_tests:
+  - dbt_utils.unique_combination_of_columns:
+      arguments:
+        combination_of_columns:
+        - customer_id
+        - order_month
+  columns:
+  - name: customer_id
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_customers')
+          field: customer_id
+  - name: order_month
+    description: First day of the calendar month.
+    data_tests:
+    - not_null
+  - name: total_orders
+    description: All orders placed by the customer in the month.
+  - name: cancellation_rate
+    description: cancelled_orders / total_orders.
+    data_tests:
+    - dbt_utils.accepted_range:
+        arguments:
+          min_value: 0
+          max_value: 1
+  - name: return_rate
+    description: returned_orders / total_orders.
+    data_tests:
+    - dbt_utils.accepted_range:
+        arguments:
+          min_value: 0
+          max_value: 1
+  - name: is_repeat_purchase
+    description: TRUE when the customer had a non-cancelled order in an earlier month.
+- name: int_product_stock_status
+  description: 'One row per product. Units sold in the last 30 days, estimated days of stock left, and the LOW_STOCK / HIGH_DEMAND flags used
+    by the inventory dashboard.
+
+    '
+  columns:
+  - name: product_id
+    data_tests:
+    - unique
+    - not_null
+  - name: units_sold_30d
+    description: Units on Completed orders in the 30 days up to the as-of date.
+  - name: est_days_of_stock_left
+    description: stock_quantity / average daily units sold; NULL when nothing sold in the window.
+  - name: is_low_stock
+    description: TRUE when stock is below the reorder level or fewer than low_stock_days_left days of stock remain.
+  - name: is_high_demand
+    description: TRUE when 30-day units >= high_demand_multiplier x the average units per product.
+  - name: stock_alert
+    description: OK / LOW_STOCK / HIGH_DEMAND / 'LOW_STOCK, HIGH_DEMAND'.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - OK
+          - LOW_STOCK
+          - HIGH_DEMAND
+          - LOW_STOCK, HIGH_DEMAND
+- name: int_promotion_performance
+  description: 'One row per promotion. Revenue and units of the applicable category during vs outside the promotion window and the uplift versus
+    a like-for-like baseline (the promo_baseline_days days before the window).
+
+    '
+  columns:
+  - name: promotion_id
+    data_tests:
+    - unique
+    - not_null
+  - name: revenue_during
+    description: Completed-order revenue of the category inside the window.
+  - name: revenue_outside
+    description: Completed-order revenue of the category on all other days.
+  - name: revenue_uplift_pct
+    description: (avg daily revenue in window / avg daily revenue in baseline - 1) x 100.
+  - name: units_uplift_pct
+    description: Same as revenue_uplift_pct, measured in units.

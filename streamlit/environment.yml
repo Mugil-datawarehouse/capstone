@@ -1,0 +1,7 @@
+name: retail360_dashboard
+channels:
+  - snowflake
+dependencies:
+  - altair
+  - pandas
+  - streamlit

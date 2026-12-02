@@ -1,0 +1,24 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      Original CSV data loaded as-is (all columns VARCHAR) by RAW.SP_LOAD_RAW. Append-only: every batch adds rows,
+      so keys can repeat (updates, duplicates). Staging models keep the latest version of each key.
+    database: RETAIL360
+    schema: RAW
+    config:
+      loaded_at_field: _LOADED_AT
+      freshness:
+        warn_after: {count: 3, period: day}
+    tables:
+      - name: customers
+        description: Customer master rows as delivered in each batch file.
+      - name: products
+        description: Product catalogue, price and stock snapshot (a full copy is delivered in each batch).
+      - name: promotions
+        description: Promotion definitions.
+      - name: orders
+        description: Order headers. Later batches may re-send an order with a changed status.
+      - name: order_items
+        description: Order lines.

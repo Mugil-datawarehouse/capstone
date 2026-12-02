@@ -1,0 +1,123 @@
+product_id,product_name,category,price,stock_quantity,reorder_level
+PROD001,Saffron Smartphone,Electronics,5439.00,111,15
+PROD002,Aurora Bluetooth Speaker,Electronics,8069.00,27,5
+PROD003,Lumina Wireless Earbuds,Electronics,6559.00,133,22
+PROD004,Orbit Smart Watch,Electronics,5969.00,286,30
+PROD005,Zenith Power Bank,Electronics,5989.00,59,8
+PROD006,Aurora Tablet,Electronics,17189.00,5,33
+PROD007,Lumina Gaming Mouse,Electronics,3389.00,208,34
+PROD008,Urbanic Mechanical Keyboard,Electronics,11139.00,21,35
+PROD009,Zenith Webcam,Electronics,5699.00,261,29
+PROD010,Veda LED Monitor,Electronics,4339.00,311,61
+PROD011,Altura Soundbar,Electronics,3839.00,201,14
+PROD012,Veda Action Camera,Electronics,5419.00,181,27
+PROD013,Saffron Smartphone Pro,Electronics,7009.00,175,19
+PROD014,Nova Bluetooth Speaker,Electronics,3279.00,51,6
+PROD015,Crest Wireless Earbuds,Electronics,10199.00,195,9
+PROD016,Indigo Smart Watch,Electronics,1589.00,282,26
+PROD017,Zenith Power Bank Pro,Electronics,5149.00,32,14
+PROD018,Lumina Tablet,Electronics,23339.00,105,14
+PROD019,Saffron Gaming Mouse,Electronics,5639.00,1191,150
+PROD020,Lumina Mechanical Keyboard,Electronics,18189.00,46,5
+PROD021,Indigo Cotton T-Shirt,Fashion,2159.00,149,18
+PROD022,Lumina Slim Fit Jeans,Fashion,4389.00,51,57
+PROD023,Veda Running Shoes,Fashion,1219.00,11,6
+PROD024,Zenith Leather Wallet,Fashion,479.00,151,23
+PROD025,Urbanic Hooded Sweatshirt,Fashion,2959.00,30,8
+PROD026,Veda Kurta,Fashion,1309.00,44,8
+PROD027,Veda Sneakers,fashion,1639.00,96,19
+PROD028,Zenith Backpack,Fashion,799.00,16,18
+PROD029,Nova Sunglasses,Fashion,1719.00,83,11
+PROD030,Zenith Formal Shirt,Fashion,719.00,43,13
+PROD031,Altura Denim Jacket,Fashion,1929.00,50,67
+PROD032,Zenith Analog Watch,Fashion,1089.00,63,14
+PROD033,Kiwi Cotton T-Shirt,Fashion,1099.00,74,20
+PROD034,Aurora Slim Fit Jeans,Fashion,2309.00,58,18
+PROD035,Orbit Running Shoes,Fashion,2459.00,18,5
+PROD036,Crest Leather Wallet,Fashion,2569.00,12,5
+PROD037,Maple Hooded Sweatshirt,Fashion,1839.00,47,5
+PROD038,Aurora Kurta,Fashion,1789.00,131,25
+PROD039,Pioneer Air Fryer,Home & Kitchen,1269.00,94,19
+PROD040,Lumina Mixer Grinder,Home & Kitchen,969.00,66,21
+PROD041,Urbanic Non-Stick Pan Set,Home & Kitchen,249.00,249,29
+PROD042,Aurora Bedsheet Set,Home & Kitchen,2299.00,165,17
+PROD043,Crest Vacuum Flask,Home & Kitchen,749.00,49,12
+PROD044,Nova Dinner Set,Home & Kitchen,2419.00,49,5
+PROD045,Zenith Electric Kettle,Home & Kitchen,1959.00,3,15
+PROD046,Nova Storage Containers,Home & Kitchen,3709.00,246,31
+PROD047,Maple Wall Clock,Home & Kitchen,3099.00,10,5
+PROD048,Kiwi Table Lamp,Home & Kitchen,1289.00,88,9
+PROD049,Indigo Induction Cooktop,Home & Kitchen,1029.00,15,5
+PROD050,Kiwi Curtains,Home & Kitchen,789.00,15,7
+PROD051,Altura Air Fryer,Home & Kitchen,1649.00,264,50
+PROD052,Indigo Mixer Grinder,Home & Kitchen,1269.00,78,12
+PROD053,Veda Non-Stick Pan Set,Home & Kitchen,1129.00,324,42
+PROD054,Pioneer Bedsheet Set,Home & Kitchen,1229.00,154,30
+PROD055,Orbit Vacuum Flask,Home & Kitchen,2989.00,88,22
+PROD056,Indigo Dinner Set,Home & Kitchen,629.00,31,5
+PROD057,Indigo Face Serum,Beauty,409.00,96,7
+PROD058,Orbit Moisturizer,Beauty,1609.00,79,9
+PROD059,Crest Sunscreen SPF50,Beauty,1029.00,0,5
+PROD060,Altura Lipstick,Beauty,929.00,244,24
+PROD061,Aurora Shampoo,Beauty,1319.00,265,39
+PROD062,Saffron Hair Oil,Beauty,379.00,231,33
+PROD063,Zenith Body Lotion,Beauty,789.00,31,9
+PROD064,Orbit Perfume,Beauty,879.00,16,5
+PROD065,Orbit Face Wash,Beauty,769.00,20,5
+PROD066,Pioneer Beard Trimmer,Beauty ,689.00,63,10
+PROD067,Lumina Face Serum,Beauty,479.00,163,35
+PROD068,Zenith Moisturizer,Beauty,349.00,110,19
+PROD069,Maple Sunscreen SPF50,Grocery,429.00,162,40
+PROD070,Aurora Lipstick,Beauty,399.00,80,16
+PROD071,Urbanic Shampoo,Beauty,809.00,96,7
+PROD072,Altura Hair Oil,Grocery,859.00,35,9
+PROD073,Altura Yoga Mat,Sports,2039.00,53,11
+PROD074,Saffron Dumbbell Set,Sports,2149.00,49,6
+PROD075,Bharat Cricket Bat,Sports,3019.00,101,10
+PROD076,Lumina Football,Sports,1869.00,144,32
+PROD077,Maple Badminton Racket,Sports,979.00,231,31
+PROD078,Saffron Resistance Bands,Sports,1239.00,72,19
+PROD079,Veda Skipping Rope,Sports,1339.00,30,9
+PROD080,Altura Gym Gloves,Sports,1269.00,23,12
+PROD081,Bharat Cycling Helmet,Sports,1789.00,13,5
+PROD082,Pioneer Water Bottle,Sports,5039.00,23,9
+PROD083,Kiwi Yoga Mat,Sports,4469.00,172,31
+PROD084,Pioneer Dumbbell Set,Sports,4449.00,22,9
+PROD085,Orbit Cricket Bat,Sports,1179.00,41,8
+PROD086,Bharat Football,Sports,2919.00,57,20
+PROD087,Zenith Fiction Novel,Books,449.00,87,14
+PROD088,Orbit Self-Help Guide,Books,319.00,14,5
+PROD089,Kiwi Cookbook,Books,1119.00,39,12
+PROD090,Aurora Biography,Books,479.00,287,46
+PROD091,Zenith Children Storybook,Books,739.00,57,7
+PROD092,Saffron Coding Handbook,Books,389.00,107,18
+PROD093,Altura History Anthology,Books,789.00,20,7
+PROD094,Pioneer Poetry Collection,Books,249.00,90,15
+PROD095,Zenith Comic Series,Books,579.00,29,6
+PROD096,Kiwi Exam Prep Guide,Books,729.00,224,24
+PROD097,Orbit Fiction Novel,Books,449.00,126,15
+PROD098,Orbit Self-Help Guide Pro,Books,859.00,19,13
+PROD099,Saffron Basmati Rice 5kg,Grocery,89.00,109,29
+PROD100,Orbit Cold Pressed Oil 1L,Grocery,499.00,130,12
+PROD101,Crest Masala Tea 500g,Grocery,169.00,176,23
+PROD102,Aurora Almonds 500g,Grocery,249.00,313,83
+PROD103,Kiwi Organic Honey,Grocery,79.00,188,34
+PROD104,Aurora Instant Coffee,Grocery,249.00,74,8
+PROD105,Lumina Oats 1kg,Grocery,509.00,242,29
+PROD106,Maple Dark Chocolate Pack,Grocery,139.00,363,74
+PROD107,Saffron Pasta Combo,Grocery,289.00,180,18
+PROD108,Altura Mixed Nuts,Grocery,269.00,102,15
+PROD109,Urbanic Basmati Rice 5kg,Grocery,169.00,60,6
+PROD110,Maple Cold Pressed Oil 1L,Grocery,309.00,211,32
+PROD111,Pioneer Masala Tea 500g,Grocery,569.00,41,15
+PROD112,Urbanic Almonds 500g,Grocery,189.00,27,6
+PROD113,Nova Building Blocks,Toys,959.00,58,10
+PROD114,Pioneer Remote Control Car,Toys,519.00,70,18
+PROD115,Saffron Board Game,Toys,879.00,236,33
+PROD116,Maple Plush Toy,Toys,1379.00,10,5
+PROD117,Kiwi Puzzle 500pc,Toys,469.00,179,31
+PROD118,Maple Art Craft Kit,Toys,549.00,68,36
+PROD119,Nova Doll House,Toys,849.00,60,8
+PROD120,Bharat Science Kit,Toys,599.00,298,56
+PROD121,Bharat Building Blocks,Toys,449.00,36,6
+PROD122,Pioneer Remote Control Car Pro,Toys,679.00,555,118

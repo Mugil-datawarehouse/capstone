@@ -1,0 +1,36 @@
+name: retail360
+version: "1.0.0"
+config-version: 2
+profile: retail360
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+snapshot-paths: ["snapshots"]
+analysis-paths: ["analyses"]
+clean-targets: ["target", "dbt_packages"]
+
+# Business-rule thresholds (override with --vars '{gold_ltv_threshold: 200000}')
+vars:
+  # as_of_date: "2025-09-30"        # uncomment to pin the "today" used for recency / last-30-days metrics;
+                                    # default = latest order date in the data (keeps results reproducible)
+  gold_ltv_threshold: 150000        # lifetime spend >= this -> Gold    (~top 15% of buyers)
+  silver_ltv_threshold: 40000       # lifetime spend >= this -> Silver  (Bronze otherwise)
+  stock_window_days: 30             # look-back for units sold
+  low_stock_days_left: 7            # LOW_STOCK also when estimated days of stock left < this
+  high_demand_multiplier: 3         # HIGH_DEMAND when 30-day units >= this x average product
+  promo_baseline_days: 28           # like-for-like comparison period before a promotion window
+
+models:
+  retail360:
+    +materialized: table
+    staging:
+      +schema: staging
+    intermediate:
+      +schema: intermediate
+    marts:
+      +schema: marts
+
+snapshots:
+  retail360:
+    +schema: marts

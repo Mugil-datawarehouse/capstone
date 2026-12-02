@@ -1,0 +1,218 @@
+version: 2
+models:
+- name: dim_customers
+  description: Customer dimension with lifetime value, loyalty tier, recency and order-health counts. One row per customer.
+  columns:
+  - name: customer_id
+    description: Primary key.
+    data_tests:
+    - unique
+    - not_null
+  - name: customer_name
+    description: Customer name.
+  - name: email
+    description: E-mail address (lower case).
+  - name: city
+    description: City, 'Unknown' when missing.
+  - name: registration_date
+    description: Registration date.
+  - name: loyalty_score
+    description: Source loyalty score 0-100 (as delivered).
+  - name: loyalty_tier
+    description: Bronze / Silver / Gold derived from lifetime value.
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - Bronze
+          - Silver
+          - Gold
+  - name: lifetime_value
+    description: Total spend on Completed orders (INR).
+    data_tests:
+    - dbt_utils.accepted_range:
+        arguments:
+          min_value: 0
+  - name: completed_order_count
+    description: Number of Completed orders.
+  - name: avg_order_value
+    description: lifetime_value / completed_order_count.
+  - name: first_purchase_date
+    description: First Completed order date.
+  - name: last_purchase_date
+    description: Latest Completed order date.
+  - name: days_since_last_purchase
+    description: Days since last_purchase_date as of the latest data date.
+  - name: total_orders_placed
+    description: All orders regardless of status.
+  - name: cancelled_orders
+    description: Cancelled order count.
+  - name: returned_orders
+    description: Returned order count.
+  - name: is_repeat_customer
+    description: TRUE when the customer has 2 or more Completed orders.
+- name: dim_products
+  description: Product dimension with stock health flags. One row per product.
+  columns:
+  - name: product_id
+    description: Primary key.
+    data_tests:
+    - unique
+    - not_null
+  - name: product_name
+    description: Product name.
+  - name: category
+    description: Product category.
+    data_tests:
+    - not_null
+  - name: price
+    description: Current list price (INR).
+  - name: stock_quantity
+    description: Units on hand.
+  - name: reorder_level
+    description: Re-order threshold.
+  - name: units_sold_30d
+    description: Units sold on Completed orders in the last 30 days.
+  - name: est_days_of_stock_left
+    description: Estimated days until stock runs out at the current sales rate.
+  - name: is_low_stock
+    description: LOW_STOCK flag.
+  - name: is_high_demand
+    description: HIGH_DEMAND flag.
+  - name: stock_alert
+    description: Combined alert text for dashboards.
+- name: dim_promotions
+  description: Promotion dimension with measured performance and uplift. One row per promotion.
+  columns:
+  - name: promotion_id
+    description: Primary key.
+    data_tests:
+    - unique
+    - not_null
+  - name: promotion_name
+    description: Campaign name.
+  - name: applicable_category
+    description: Category the promotion applies to.
+    data_tests:
+    - not_null
+  - name: discount_pct
+    description: Discount percentage.
+  - name: start_date
+    description: Window start.
+  - name: end_date
+    description: Window end (inclusive).
+  - name: revenue_during
+    description: Category revenue inside the window.
+  - name: revenue_outside
+    description: Category revenue outside the window.
+  - name: revenue_uplift_pct
+    description: Revenue uplift vs the pre-window baseline, in percent.
+  - name: units_uplift_pct
+    description: Unit uplift vs the pre-window baseline, in percent.
+- name: fct_orders
+  description: Order fact. One row per order with status flags, revenue and repeat-purchase flag.
+  columns:
+  - name: order_id
+    description: Primary key.
+    data_tests:
+    - unique
+    - not_null
+  - name: customer_id
+    description: Foreign key to dim_customers.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_customers')
+          field: customer_id
+  - name: order_date
+    description: Order date.
+    data_tests:
+    - not_null
+  - name: order_month
+    description: First day of the order month.
+  - name: status
+    description: Completed / Cancelled / Returned.
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - Completed
+          - Cancelled
+          - Returned
+  - name: order_total
+    description: Order value after discounts (INR).
+  - name: revenue
+    description: order_total for Completed orders, 0 otherwise.
+  - name: is_repeat_purchase
+    description: Customer had an earlier non-cancelled order.
+- name: fct_order_items
+  description: Order-line fact. One row per order item, with category, promotion and net revenue.
+  columns:
+  - name: order_item_id
+    description: Primary key.
+    data_tests:
+    - unique
+    - not_null
+  - name: order_id
+    description: Foreign key to fct_orders.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('fct_orders')
+          field: order_id
+  - name: customer_id
+    description: Foreign key to dim_customers.
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_customers')
+          field: customer_id
+  - name: product_id
+    description: Foreign key to dim_products.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_products')
+          field: product_id
+  - name: promotion_id
+    description: Foreign key to dim_promotions (NULL when no promotion).
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_promotions')
+          field: promotion_id
+  - name: product_category
+    description: Category of the product.
+  - name: quantity
+    description: Units on the line.
+  - name: line_net_amount
+    description: Line amount after the promotion discount.
+  - name: revenue_completed
+    description: line_net_amount for lines on Completed orders, 0 otherwise.
+snapshots:
+- name: snap_customers
+  description: SCD Type 2 history of customer city, email and loyalty score (dbt_valid_from / dbt_valid_to).
+  columns:
+  - name: customer_id
+    description: Business key; several rows per customer when attributes changed.
+    data_tests:
+    - not_null
+  - name: dbt_valid_from
+    description: When this version became current.
+  - name: dbt_valid_to
+    description: When this version was superseded; NULL for the current version.
+- name: snap_products
+  description: SCD Type 2 history of product price and category.
+  columns:
+  - name: product_id
+    description: Business key; several rows per product when price/category changed.
+    data_tests:
+    - not_null
+  - name: dbt_valid_from
+    description: When this version became current.
+  - name: dbt_valid_to
+    description: When this version was superseded; NULL for the current version.

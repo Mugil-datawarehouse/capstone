@@ -1,0 +1,64 @@
+-- =====================================================================================
+-- 07_monitoring.sql
+-- Pipeline monitoring: load audit, task history, query history, warehouse credits.
+-- Run as ROLE_RETAIL_ENGINEER (has IMPORTED PRIVILEGES on SNOWFLAKE from script 01).
+-- Note: ACCOUNT_USAGE views lag by up to ~45 min (QUERY_HISTORY) to ~3 h (WAREHOUSE_METERING_HISTORY).
+-- =====================================================================================
+USE ROLE ROLE_RETAIL_ENGINEER;
+USE WAREHOUSE WH_RETAIL360;
+
+-- 1. Load audit: latest rows
+SELECT RUN_ID, TABLE_NAME, FILE_NAME, ROWS_LOADED, ROWS_REJECTED, STATUS, LOAD_TIME
+FROM RETAIL360.RAW.AUDIT_LOG
+ORDER BY AUDIT_ID DESC
+LIMIT 50;
+
+-- 1b. Run-level summary
+SELECT RUN_ID, MIN(LOAD_TIME) AS started, COUNT_IF(FILE_NAME IS NOT NULL) AS files,
+       SUM(ROWS_LOADED) AS rows_loaded, SUM(ROWS_REJECTED) AS rows_rejected,
+       LISTAGG(DISTINCT STATUS, ',') AS statuses
+FROM RETAIL360.RAW.AUDIT_LOG
+GROUP BY RUN_ID
+ORDER BY started DESC;
+
+-- 2. Task history (last 7 days) - scheduled and manual runs
+SELECT NAME, STATE, SCHEDULED_TIME, COMPLETED_TIME, ERROR_CODE, ERROR_MESSAGE
+FROM TABLE(RETAIL360.INFORMATION_SCHEMA.TASK_HISTORY(
+        SCHEDULED_TIME_RANGE_START => DATEADD('day', -7, CURRENT_TIMESTAMP()),
+        TASK_NAME => 'TSK_LOAD_RAW_DAILY'))
+ORDER BY SCHEDULED_TIME DESC;
+
+-- 3. Query history on the project warehouse (includes dbt and Streamlit queries)
+SELECT START_TIME, USER_NAME, ROLE_NAME, QUERY_TYPE, EXECUTION_STATUS,
+       TOTAL_ELAPSED_TIME / 1000 AS seconds, BYTES_SCANNED, ROWS_PRODUCED,
+       LEFT(QUERY_TEXT, 120) AS query_text
+FROM TABLE(RETAIL360.INFORMATION_SCHEMA.QUERY_HISTORY(
+        END_TIME_RANGE_START => DATEADD('hour', -24, CURRENT_TIMESTAMP()),
+        RESULT_LIMIT => 1000))
+WHERE WAREHOUSE_NAME = 'WH_RETAIL360'
+ORDER BY START_TIME DESC;
+
+-- 3b. Failed or slow statements
+SELECT QUERY_ID, START_TIME, EXECUTION_STATUS, ERROR_MESSAGE, TOTAL_ELAPSED_TIME / 1000 AS seconds,
+       LEFT(QUERY_TEXT, 120) AS query_text
+FROM SNOWFLAKE.ACCOUNT_USAGE.QUERY_HISTORY
+WHERE WAREHOUSE_NAME = 'WH_RETAIL360' AND START_TIME > DATEADD('day', -7, CURRENT_TIMESTAMP())
+  AND (EXECUTION_STATUS <> 'SUCCESS' OR TOTAL_ELAPSED_TIME > 30000)
+ORDER BY START_TIME DESC;
+
+-- 4. Warehouse credits used (hourly, then daily total)
+SELECT START_TIME, CREDITS_USED_COMPUTE, CREDITS_USED_CLOUD_SERVICES, CREDITS_USED
+FROM SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY
+WHERE WAREHOUSE_NAME = 'WH_RETAIL360' AND START_TIME > DATEADD('day', -7, CURRENT_TIMESTAMP())
+ORDER BY START_TIME DESC;
+
+SELECT DATE_TRUNC('day', START_TIME)::DATE AS usage_date, ROUND(SUM(CREDITS_USED), 4) AS credits_used
+FROM SNOWFLAKE.ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY
+WHERE WAREHOUSE_NAME = 'WH_RETAIL360'
+GROUP BY 1 ORDER BY 1 DESC;
+
+-- 5. Resource monitor status (quota vs used)
+SHOW RESOURCE MONITORS LIKE 'RM_RETAIL360';
+
+-- Rule of thumb: X-Small = 1 credit/hour, billed per second with a 60 s minimum on each resume.
+-- A daily load (~20 s) + a dbt build (~2-3 min) + a few dashboard sessions should stay well under 1 credit/day.

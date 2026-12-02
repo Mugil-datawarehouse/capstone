@@ -1,0 +1,3 @@
+promotion_id,promotion_name,discount_pct,applicable_category,start_date,end_date
+PROMO017,Diwali Electronics 2025,25,Electronics,2025-10-10,2025-10-25
+PROMO018,Diwali Home 2025,20,Home & Kitchen,2025-10-12,2025-10-26
